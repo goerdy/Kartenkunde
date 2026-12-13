@@ -79,7 +79,10 @@ async function renderSingleMap(plan,sheet,width,height,signal){
  const sw=Math.ceil(mw/resolution)+4,sh=Math.ceil(mh/resolution)+4;
  if(sw>7800||sh>7800||sw*sh>36000000)throw Error(t('imageLimit'));
  const pixelRatio=isPQ5(plan.style)&&!plan.overview?pq5PrintPixelRatio(plan.dpi||150):(plan.dpi||150)/150;
- const host=document.createElement('div');host.className='render-host';host.style.width=`${Math.ceil(sw/pixelRatio)}px`;host.style.height=`${Math.ceil(sh/pixelRatio)}px`;document.body.append(host);
+ const host=document.createElement('div');host.className='render-host';
+ // MapLibre adds position:relative via its late-loaded stylesheet. Keep the
+ // print surface out of the body's flex layout even while that CSS loads.
+ host.style.position='fixed';host.style.width=`${Math.ceil(sw/pixelRatio)}px`;host.style.height=`${Math.ceil(sh/pixelRatio)}px`;document.body.append(host);
  let map;
  try{
  const vectorOptions={...plan.tkOptions,scale:plan.scale,streetNames:plan.streetNames!==false,contours:plan.contours!==false};

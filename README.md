@@ -50,9 +50,10 @@ npm run test:exercise
 npm run test:simulator
 npm run test:coordinates
 npm run test:a0
+npm run test:export-layout
 ```
 
-Die Karten-Browserprüfungen fragen echte externe Datendienste ab und benötigen Internet. `test:a0` prüft die vollständige PDF-Erzeugung mit synthetischen Kartenrastern in A0 bei 300 dpi in beiden Ausrichtungen; die Ausgabe liegt unter `/tmp/kartenkunde-a0-300-*.pdf`. Screenshots und Testdownloads werden im temporären Verzeichnis abgelegt.
+Die Karten-Browserprüfungen fragen echte externe Datendienste ab und benötigen Internet. `test:export-layout` prüft mit echten MapLibre-Druckbereichen den Exportknopf, A0-Abbruch und fertige A4-/A0-PDFs, ohne dass der sichtbare Seitenbereich zusammenbricht; externe Kartenstile werden dabei durch einen festen Hintergrund ersetzt. `test:a0` prüft die vollständige PDF-Erzeugung mit synthetischen Kartenrastern in A0 bei 300 dpi in beiden Ausrichtungen; die Ausgabe liegt unter `/tmp/kartenkunde-a0-300-*.pdf`. Screenshots und Testdownloads werden im temporären Verzeichnis abgelegt.
 
 Bibliotheken aktualisieren bzw. ihre Integrität prüfen:
 
