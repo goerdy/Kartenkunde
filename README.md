@@ -22,7 +22,7 @@ Von Philipp „goerdy“ Gürth.
 
 ## Lokal entwickeln
 
-Voraussetzung: aktuelles Node.js mit npm. Die Browserbibliotheken sind unter `vendor/` enthalten; `npm install` ist nicht erforderlich.
+Voraussetzung: aktuelles Node.js mit npm. Die Browserbibliotheken sind unter `vendor/` enthalten. Vor einem Build `npm ci` ausführen; PDFKit wird aus den exakt fixierten npm-Abhängigkeiten gebündelt.
 
 ```sh
 npm run build
@@ -369,3 +369,27 @@ frei. Das kann in den Entwicklerwerkzeugen als Kontextverlust erscheinen.
 Ein unerwarteter Kontextverlust während Laden oder Vorbereitung des Druckbildes
 bricht dagegen mit einer eindeutigen Fehlermeldung ab, statt eine unvollständige
 Karte als fertig zu melden.
+
+## PDF-Export mit PDFKit
+
+PDFKit 0.21.0 ersetzt den jsPDF-Export. PDF-Daten werden binär geschrieben, ohne
+die gesamte Datei als einen JavaScript-String zusammenzusetzen. Unterstützt der
+Browser OPFS, entsteht die Datei temporär im lokalen Browser-Dateisystem; sonst
+werden binäre Blobs im Speicher verwendet. Temporäre Dateien werden nach dem
+Download bzw. bei Abbruch entfernt, verwaiste Dateien nach 24 Stunden beim
+nächsten Export bereinigt. Kartenrendering und Browser-Speicher bleiben bei sehr
+großen Exporten weiterhin begrenzende Faktoren.
+
+Der Exportdialog zeigt vier feste Phasen, Kartenblatt-/Ausschnittzähler und einen
+Fortschritt nach abgeschlossenen Arbeitsschritten. Druckgeometrie bleibt in mm;
+PDFKit erhält PDF-Punkte mit 72/25,4 Punkten pro mm. Beim Drucken weiterhin
+100 % / tatsächliche Größe wählen und die 100-mm-Kontrollstrecke nachmessen.
+
+`npm run build` bündelt PDFKit inklusive Standardschriften und aktualisiert dessen
+SRI-Prüfsumme. `npm run audit:vendor` prüft die ausgelieferten Bibliotheken;
+`npm audit` ergänzt die Prüfung der npm-Abhängigkeiten.
+`tools/browser-export-overlay.mjs` prüft Dialogposition, Zähler, Abbruch und Downloads.
+`tools/browser-pdf-compare.mjs` enthält reproduzierbare Layout-, Übungs-, Karten-
+und Großdateitests; `TEST_CASE=stress` prüft einen synthetischen 579-MB-Export.
+Die alte jsPDF-Datei dient ausschließlich historischen Vergleichen und wird im
+normalen Betrieb nicht geladen. `/beta/` leitet wieder auf die Hauptseite weiter.

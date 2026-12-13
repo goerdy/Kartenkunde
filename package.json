@@ -3,10 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Browserbasierter UTMREF-Kartenatlas für statischen Webspace / LAMP",
+  "description": "Browserbasierter UTMREF-Kartenatlas f\u00fcr statischen Webspace / LAMP",
   "scripts": {
     "dev": "node tools/serve.mjs",
-    "build": "node tools/site.mjs && node tools/standalone.mjs && node tools/build.mjs",
+    "build": "node tools/build-pdfkit.mjs && node tools/site.mjs && node tools/standalone.mjs && node tools/build.mjs",
     "vendor": "node tools/vendor.mjs",
     "test": "node --test tests/*.test.js",
     "check:dist": "node tools/check-dist.mjs",
@@ -26,5 +26,11 @@
     "type": "git",
     "url": "https://github.com/goerdy/Kartenkunde.git"
   },
-  "homepage": "https://kartenkunde.app"
+  "homepage": "https://kartenkunde.app",
+  "dependencies": {
+    "pdfkit": "0.21.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.2"
+  }
 }

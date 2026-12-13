@@ -48,11 +48,11 @@ test('PDF export renders each regional sheet in its own projection and creates a
  const feature={type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[[[5.99,50],[6.01,50],[6.01,50.01],[5.99,50.01],[5.99,50]]]}};
  const p=makePlan({w:5.99,e:6.01,s:50,n:50.01},{...opts,feature,title:'Test',notes:'',boundaryAttribution:{source:'Fixture',license:'Test',year:'2026'}});
  vm.runInThisContext(readFileSync(new URL('../vendor/qrcode.js',import.meta.url),'utf8'));
- const previous=globalThis.jspdf;globalThis.jspdf={jsPDF:PDFRecorder};try{
+ const previous=globalThis.KartenkundePDFOverride;globalThis.KartenkundePDFOverride=PDFRecorder;try{
  const pdf=await createPDF(p,{render:async(local,sheet,width,height)=>{assert.ok(width>0&&height>0);renderCalls.push({local,sheet});return {width,height};}});
  assert.equal(pdf.pages,p.sheets.length+1);assert.equal(renderCalls.length,p.sheets.length+1);assert.equal(renderCalls[0].local.crs,'EPSG:3857');for(let i=0;i<p.sheets.length;i++)assert.equal(renderCalls[i+1].local.crs,p.sheets[i].crs);
  assert.ok(pdf.labels.some(t=>String(t).includes('geoBoundaries')));assert.ok(pdf.labels.some(t=>t==='Kontrollstrecke: exakt 100 mm'));assert.ok(pdf.lines.length>0);
- }finally{globalThis.jspdf=previous;}
+ }finally{globalThis.KartenkundePDFOverride=previous;}
 });
 
 test('Real grid-zone boundaries include zone and band edges but never the clipped sheet bounding box',()=>{
@@ -96,13 +96,13 @@ test('LGLN PDFs attribute every page and link the licence without OSM source cla
  addPage(){this.pages.push([]);}link(x,y,w,h,target){if(target.url==='https://creativecommons.org/licenses/by/4.0/')this.licenseLinks++;}
  }
  vm.runInThisContext(readFileSync(new URL('../vendor/qrcode.js',import.meta.url),'utf8'));
- const previous=globalThis.jspdf;globalThis.jspdf={jsPDF:Recorder};
+ const previous=globalThis.KartenkundePDFOverride;globalThis.KartenkundePDFOverride=Recorder;
  try{for(const style of ['lgln50','lgln50gray']){
  const plan=makePlan({w:9.7,e:9.71,s:52.35,n:52.36},{...opts,style,title:'Hannover'});
  const pdf=await createPDF(plan,{render:async()=>({width:100,height:100})});
  for(const page of pdf.pages){assert.ok(page.some(label=>label.includes('GeoBasis-DE/LGLN')&&label.includes('CC BY 4.0')&&label.includes('Daten geändert')));assert.ok(!page.some(label=>label.includes('OpenStreetMap')||label.includes('OpenFreeMap')));}
  assert.equal(pdf.licenseLinks,pdf.pages.length);
- }}finally{globalThis.jspdf=previous;}
+ }}finally{globalThis.KartenkundePDFOverride=previous;}
 });
 
 test('Missing additional farm names do not block PDF output and remain visible as a warning',async()=>{
@@ -112,12 +112,12 @@ test('Missing additional farm names do not block PDF output and remain visible a
  splitTextToSize(value){return [value];}text(value){this.labels.push(String(value));}
  }
  vm.runInThisContext(readFileSync(new URL('../vendor/qrcode.js',import.meta.url),'utf8'));
- const previous=globalThis.jspdf;globalThis.jspdf={jsPDF:Recorder};
+ const previous=globalThis.KartenkundePDFOverride;globalThis.KartenkundePDFOverride=Recorder;
  try{
  const plan=makePlan({w:9.7,e:9.71,s:52.35,n:52.36},{...opts,style:'pq5tk',title:'Fixture'});
  const pdf=await createPDF(plan,{render:async local=>{local.warnings.add('Additional farm service unavailable');return {width:100,height:100};}});
  assert.deepEqual(pdf.exportWarnings,['Additional farm service unavailable']);assert.ok(pdf.labels.some(text=>text.includes('Hofnamen / Symbole unvollständig')));
- }finally{globalThis.jspdf=previous;}
+ }finally{globalThis.KartenkundePDFOverride=previous;}
 });
 
 test('Sub-kilometre grid labels preserve the MGRS hundred-metre digit',()=>{assert.equal(gridEdgeLabel(448200,200),'482');assert.equal(gridEdgeLabel(448300,100),'483');assert.equal(gridEdgeLabel(499900,100),'999');assert.equal(gridEdgeLabel(500000,100),'000');assert.deepEqual(SCALES.map(gridSpacing),[100,200,1000,1000,2000,5000]);});

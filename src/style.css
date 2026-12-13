@@ -29,3 +29,21 @@ dialog{max-width:550px;padding:28px;border:1px solid var(--stroke);border-radius
 
 /* Shared brand lockup: beta label sits above the wordmark, beside the logo. */
 .brand-name{display:flex;flex-direction:column;gap:3px;min-width:0}.brand-beta{align-self:flex-start;color:var(--accent);font-size:10px;font-weight:700;letter-spacing:.18em;line-height:1}
+
+/* A modal top-layer surface blocks map, settings and navigation during export. */
+.export-overlay{box-sizing:border-box;width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid #728575;border-radius:16px;background:#171e24;color:#edf2ed;box-shadow:0 24px 100px #0009;overflow:auto}
+.export-overlay::backdrop{background:#071017dc;backdrop-filter:blur(5px)}
+.export-panel{padding:clamp(20px,4vw,40px)}
+.export-panel h2{margin:8px 0 16px;font-size:clamp(25px,4vw,36px)}
+.export-kicker{color:#afc7b1;font-size:12px;letter-spacing:.18em;margin:0}
+.export-meta{font-weight:700;line-height:1.6;color:#dfebd5}.export-wait{line-height:1.6;color:#c5cfca}
+.export-meter{display:flex;align-items:center;gap:18px;margin:26px 0 18px}.export-meter progress{display:block;width:100%;height:18px;accent-color:#bdd59d}.export-meter strong{min-width:4ch;font-size:22px;white-space:nowrap}
+.export-work,.export-elapsed{font-size:12px;color:#aab9b1}
+.export-overlay{position:fixed;inset:0;margin:auto;max-width:none;height:min(790px,calc(100dvh - 24px));scrollbar-gutter:stable}
+.export-steps{padding:0;list-style:none;counter-reset:export-step;margin:20px 0;display:grid;grid-template-rows:repeat(4,86px)}
+.export-steps li{counter-increment:export-step;position:relative;padding:10px 12px 10px 46px;border-left:3px solid #39483e;color:#aab9b1;overflow:hidden}
+.export-steps li::before{content:counter(export-step);position:absolute;left:15px;top:10px;font-weight:700}
+.export-steps li.active{border-color:#bdd59d;background:#23302a;color:#fff}.export-steps li.complete{color:#bdd59d}.export-steps li.complete::before{content:'✓'}
+.export-step-detail{display:block;height:3.2em;line-height:1.55;font-size:12px;overflow:hidden;margin-top:5px;color:#b9c9bf}
+@media(max-width:550px){.export-overlay{height:calc(100dvh - 24px)}.export-steps{grid-template-rows:repeat(4,96px)}}
+.export-panel button{width:100%;margin-top:8px;min-height:46px}.export-overlay :focus-visible{outline:3px solid #bdd59d;outline-offset:3px}

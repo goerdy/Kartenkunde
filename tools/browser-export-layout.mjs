@@ -43,6 +43,7 @@ try{
  console.log('Real A0 export remains visible');
  await evaluate(`document.getElementById('cancel').click();exportRun`);
  console.log('Real A0 export cancelled');
+ if(await evaluate('!!globalThis.KartenkundePDFKit&&!!navigator.storage?.getDirectory')){let remaining=1;for(let i=0;i<50&&remaining;i++){remaining=await evaluate(`(async()=>{try{const root=await navigator.storage.getDirectory(),dir=await root.getDirectoryHandle('kartenkunde-pdfkit-temp');let count=0;for await(const entry of dir.values())count++;return count;}catch{return 0;}})()`);if(remaining)await new Promise(r=>setTimeout(r,100));}if(remaining)throw Error('Cancelled export retained a private temporary file');console.log('Cancelled PDFKit export removed its private temporary file');}
  if(!await evaluate(`document.querySelectorAll('.render-host').length===0&&!document.getElementById('export').disabled&&document.getElementById('cancel').hidden`))throw Error('Abort fails to restore export controls');
  // Complete a genuine A4 export to check observers and visible layout through cleanup.
  await evaluate(`document.getElementById('paper').value='A4';document.getElementById('dpi').value='96';document.getElementById('paper').dispatchEvent(new Event('change'));window.exportRun=document.getElementById('export').onclick();void 0;`);

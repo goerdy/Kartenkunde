@@ -66,7 +66,7 @@ export async function drawAtlasCover(pdf,p,signal,render){
  const outlines=p.sheets.map(s=>sheetPolygon(sheetPlan(p,s),s).map(ll=>project('EPSG:3857',ll))),all=extent(outlines.flat());
  const b=l.map,padding=1,ow=b.w-padding*2,oh=b.h-padding*2,cx=(all.x0+all.x1)/2,cyMap=(all.y0+all.y1)/2;let ew=(all.x1-all.x0)*1.08,eh=(all.y1-all.y0)*1.08;if(ew/eh<ow/oh)ew=eh*ow/oh;else eh=ew*oh/ow;Object.assign(all,{x0:cx-ew/2,x1:cx+ew/2,y0:cyMap-eh/2,y1:cyMap+eh/2});const ox=b.x+padding,oy=b.y+padding;
  pdf.setDrawColor(...coverInk);pdf.setLineWidth(.25);pdf.rect(b.x,b.y,b.w,b.h);
- const image=await render({...p,crs:'EPSG:3857',dpi:101.6,overview:true},all,Math.max(16,Math.round(ow*4)),Math.max(16,Math.round(oh*4)),signal);aborted(signal);pdf.addImage(image,'PNG',ox,oy,ow,oh);image.width=image.height=1;
+ const image=await render({...p,crs:'EPSG:3857',dpi:101.6,overview:true},all,Math.max(16,Math.round(ow*4)),Math.max(16,Math.round(oh*4)),signal);aborted(signal);await pdf.addImage(image,'PNG',ox,oy,ow,oh);image.width=image.height=1;
  const point=xy=>[ox+(xy[0]-all.x0)/(all.x1-all.x0)*ow,oy+(all.y1-xy[1])/(all.y1-all.y0)*oh];
  for(let i=0;i<outlines.length;i++){const ring=outlines[i].map(point);pdf.setDrawColor(...coverInk);pdf.setLineWidth(.2);for(let j=0;j<ring.length;j++)pdf.line(...ring[j],...ring[(j+1)%ring.length]);const box=extent(ring);if(box.x1-box.x0>7&&box.y1-box.y0>5){const x=(box.x0+box.x1)/2,y=(box.y0+box.y1)/2;pdf.setFillColor(255,255,255);pdf.roundedRect(x-3,y-2.2,6,4.4,.6,.6,'F');coverText(pdf,pdfPageNumber(p.sheets[i]),x-1,y+1,7,true);}}
  drawExerciseOverviewPoints(pdf,p,point);

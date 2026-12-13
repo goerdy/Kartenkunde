@@ -48,18 +48,20 @@ export function applyMapStyle(map,id,options,streetClip){const config=MAP_STYLES
 
 export function aborted(signal){if(signal?.aborted)throw new DOMException(t('cancelled'),'AbortError');}
 export const breathe=()=>new Promise(resolve=>setTimeout(resolve,0));
-export async function renderMap(plan,sheet,width,height,signal){
- const canvas=await renderBaseMap(plan,sheet,width,height,signal);try{return await composeHazard(canvas,plan,sheet,signal);}catch(error){canvas.width=canvas.height=1;throw error;}
+export async function renderMap(plan,sheet,width,height,signal,onProgress=()=>{}){
+ const canvas=await renderBaseMap(plan,sheet,width,height,signal,onProgress);try{return await composeHazard(canvas,plan,sheet,signal);}catch(error){canvas.width=canvas.height=1;throw error;}
 }
 export const MAX_RASTER_PIXELS=120000000;
-async function renderBaseMap(plan,sheet,width,height,signal){
+async function renderBaseMap(plan,sheet,width,height,signal,onProgress){
  aborted(signal);
- if(width<=3800&&height<=3800&&width*height<=16000000)return renderSingleMap(plan,sheet,width,height,signal);
+ if(width<=3800&&height<=3800&&width*height<=16000000){onProgress(0,1);const image=await renderSingleMap(plan,sheet,width,height,signal);onProgress(1,1);return image;}
  if(width>32760||height>32760||width*height>MAX_RASTER_PIXELS)throw Error(t('imageLimit'));
  const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;const ctx=canvas.getContext('2d');if(!ctx)throw Error(t('canvasMemory'));
- try{for(const region of rasterRegions(sheet,width,height,2048,Math.ceil(64*(plan.dpi||150)/150))){
+ const regions=rasterRegions(sheet,width,height,2048,Math.ceil(64*(plan.dpi||150)/150));let completed=0;
+ try{for(const region of regions){
+ onProgress(completed,regions.length);
  aborted(signal);const tile=await renderSingleMap(plan,region.sheet,region.width,region.height,signal);
- ctx.drawImage(tile,region.cropX,region.cropY,region.drawWidth,region.drawHeight,region.x,region.y,region.drawWidth,region.drawHeight);tile.width=1;tile.height=1;await breathe();
+ ctx.drawImage(tile,region.cropX,region.cropY,region.drawWidth,region.drawHeight,region.x,region.y,region.drawWidth,region.drawHeight);tile.width=1;tile.height=1;onProgress(++completed,regions.length);await breathe();
  }return canvas;}catch(e){canvas.width=1;canvas.height=1;throw e;}
 }
 // Render overscanned sections at the exact output pixel density, then crop the overlap.

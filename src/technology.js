@@ -22,7 +22,7 @@ testExportButton.onclick=async()=>{
  try{
  const {loadTestExport}=await import('./test-export-loader.js'),{createMapTestPDF}=await loadTestExport();
  const pdf=await createMapTestPDF({signal,...document.documentElement.dataset,onProgress:(done,total,label)=>{testExportProgress.max=total;testExportProgress.value=done;testExportStatus.textContent=`${done}/${total} · ${label}`;}});
- pdf.save(`Kartenkunde-Testexport-1-50k-${new Date().toISOString().slice(0,10)}.pdf`);
+ await pdf.save(`Kartenkunde-Testexport-1-50k-${new Date().toISOString().slice(0,10)}.pdf`);
  testExportStatus.textContent=pdf.exportWarnings.length?t('techTestWarnings',{count:pdf.exportWarnings.length}):t('created');
  }catch(error){testExportStatus.textContent=signal.aborted?t('cancelled'):error.message;}
  finally{testExportController=null;testExportButton.disabled=false;testExportCancel.hidden=true;testExportProgress.hidden=true;document.getElementById('language').disabled=false;}

@@ -25,6 +25,8 @@ function panelGrid(pdf,plan,sheet,x,y){
 }
 export async function createMapTestPDF({signal,onProgress=()=>{},render=renderMap,createdAt=new Date(),commit='',build=''}={}){
  aborted(signal);const styles=Object.keys(MAP_STYLES),layout=testExportLayout(styles.length),pdf=new jsPDF({orientation:'portrait',unit:'mm',format:layout.paper,compress:true,precision:6}),total=styles.length*2,failures=[];
+ const dispose=()=>pdf.dispose?.();signal?.addEventListener('abort',dispose,{once:true});
+ try{
  pdf.setProperties({title:'KARTENKUNDE.app · '+t('techTestTitle'),creator:'KARTENKUNDE.app',creationDate:createdAt});
  pdf.setTextColor(37,65,57);pdf.setFont('helvetica','bold');pdf.setFontSize(24);pdf.text('KARTENKUNDE.app',24,25);pdf.setFontSize(15);pdf.text(t('techTestTitle'),24,35);
  pdf.setFont('helvetica','normal');pdf.setFontSize(10);pdf.text(t('techTestDetails'),24,43);pdf.setFontSize(8);pdf.text(`${createdAt.toLocaleString(getLanguage())} · ${[commit.slice(0,12),build].filter(Boolean).join(' · ')}`,24,49);
@@ -34,7 +36,7 @@ export async function createMapTestPDF({signal,onProgress=()=>{},render=renderMa
  pdf.setTextColor(37,65,57);pdf.setFont('helvetica','bold');pdf.setFontSize(10);pdf.text(styleName(style),x,y-12);pdf.setFont('helvetica','normal');pdf.setFontSize(8);pdf.text(location.name,x,y-7);pdf.setFontSize(6);pdf.text(gridReference(location.lon,location.lat),x,y-3);
  let image;
  try{
- image=await render(plan,sheet,Math.round(100*300/25.4),Math.round(100*300/25.4),signal);aborted(signal);pdf.addImage(image,'PNG',x,y,100,100,undefined,'FAST');
+ image=await render(plan,sheet,Math.round(100*300/25.4),Math.round(100*300/25.4),signal);aborted(signal);await pdf.addImage(image,'PNG',x,y,100,100,undefined,'FAST');
  }catch(error){
  aborted(signal);failures.push({style,location:location.name,message:error.message});pdf.setFillColor(255,242,240);pdf.rect(x,y,100,100,'F');pdf.setTextColor(145,35,25);pdf.setFontSize(9);pdf.text(t('techTestFailed'),x+5,y+12);pdf.setFontSize(7);pdf.text(pdf.splitTextToSize(error.message,90),x+5,y+20);
  }finally{if(image){image.width=1;image.height=1;}}
@@ -46,4 +48,5 @@ export async function createMapTestPDF({signal,onProgress=()=>{},render=renderMa
  }
  const [w,h]=layout.paper;pdf.setDrawColor(37,65,57);pdf.rect(12,12,w-24,h-24);pdf.setFontSize(8);pdf.setTextColor(37,65,57);pdf.text(t('techTestPrint'),24,h-25);pdf.text('kartenkunde.app',w-24,h-25,{align:'right'});pdf.link(w-70,h-29,46,5,{url:'https://kartenkunde.app/'});
  pdf.exportWarnings=failures;onProgress(total,total,t('created'));return pdf;
+ }catch(error){pdf.dispose?.(error);throw error;}finally{signal?.removeEventListener('abort',dispose);}
 }

@@ -36,9 +36,9 @@ export const libraries=[
   "url": "https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js",
   "integrity": "sha384-e9EFD6BGC90bkW9aDV5xbbBfzwN7G8YImHao2lfLVKV/hPB0E0go+H3I64h7oHtA"
  },
- {
-  "file": "jspdf.js",
-  "url": "https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js",
-  "integrity": "sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3"
- }
+{
+  "file": "pdfkit.js",
+  "url": "https://kartenkunde.app/vendor/pdfkit.js",
+  "integrity": "sha384-6/ZL4XsHQFvkYNh2Y0pzEkpXeMw/JTxFdpcFSsXsy+tijQWlP/vi3nVQP9uGULlC"
+}
 ];

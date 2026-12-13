@@ -2,7 +2,7 @@
 import {libraries} from '../src/libraries.js';
 import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
-const packages={};for(const lib of libraries){const [,name,version]=lib.url.match(/npm\/([^@]+)@([^/]+)/);packages[name]=[version];const bytes=await readFile(new URL('../vendor/'+lib.file,import.meta.url));if(lib.integrity!=='sha384-'+createHash('sha384').update(bytes).digest('base64'))throw Error('Integrity mismatch: '+lib.file);}
+const packages={};for(const lib of libraries){const match=lib.file==='pdfkit.js'?['','pdfkit',JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8')).dependencies.pdfkit]:lib.url.match(/npm\/([^@]+)@([^/]+)/);if(!match)throw Error('Unknown library: '+lib.file);const [,name,version]=match;packages[name]=[version];const bytes=await readFile(new URL('../vendor/'+lib.file,import.meta.url));if(lib.integrity!=='sha384-'+createHash('sha384').update(bytes).digest('base64'))throw Error('Integrity mismatch: '+lib.file);}
 const response=await fetch('https://registry.npmjs.org/-/npm/v1/security/advisories/bulk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(packages),signal:AbortSignal.timeout(30000)});if(!response.ok)throw Error('Advisory service unavailable: '+response.status);
 const report=await response.json(),unresolved=[],reviewed=[];
 for(const [name,advisories]of Object.entries(report))for(const advisory of advisories){

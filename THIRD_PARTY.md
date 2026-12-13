@@ -6,7 +6,8 @@ Die Anwendung verwendet fest versionierte Browserbibliotheken. `npm run vendor` 
 - MapLibre GL JS 5.24.1: BSD-3-Clause, https://github.com/maplibre/maplibre-gl-js/blob/v5.24.1/LICENSE.txt
 - proj4js 2.19.0: MIT, https://github.com/proj4js/proj4js
 - mgrs 2.1.0 / vorhandene kompatible UMD-Ausgabe: MIT, https://github.com/proj4js/mgrs
-- jsPDF 4.2.1: MIT, https://github.com/parallax/jsPDF
+- PDFKit 0.21.0: MIT, https://github.com/foliojs/pdfkit (lokal gebündelt; Abhängigkeiten über package-lock.json fixiert).
+- jsPDF 4.2.1: MIT, https://github.com/parallax/jsPDF (nur noch historische Vergleichsdatei; wird nicht geladen).
 
 Die Copyright- und Lizenzhinweise in Bibliotheksdateien bleiben erhalten. Die beigefügten Bibliotheken wurden mit `npm run vendor` von den festgelegten Versionsadressen geladen. Für einen einheitlichen Versionsstand `npm run vendor` ausführen.
 
@@ -122,3 +123,5 @@ Mono-Opus (32 kbit/s) codiert. Eigene Texte, keine fremden Sprachaufnahmen.
 Katalog/Erzeugung: `tools/trainer-speech-catalog.mjs`,
 `tools/render-trainer-speech.py`; Stimmen, Textzuordnung und Dateiprüfsummen stehen
 im zugehörigen `manifest.json`.
+
+PDF-Export: PDFKit 0.21.0 (MIT), https://github.com/foliojs/pdfkit, local bundle vendor/pdfkit.js. License and notices: vendor/pdfkit-LICENSE.txt. Dependencies bundled with their notices.

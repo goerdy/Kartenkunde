@@ -1,3 +1,6 @@
+import {PDFDocument,encodeRGBA} from '../tools/pdfkit-browser-entry.mjs';
+import {PDFKitAdapter} from '../src/pdfkit-adapter.js';
+globalThis.KartenkundePDFKit={PDFDocument,encodeRGBA};
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -6,7 +9,8 @@ import {createMapTestPDF,testExportPanel,testExportLayout,TEST_EXPORT_LOCATIONS}
 import {MAP_STYLES} from '../src/render.js';
 import {project} from '../src/geo.js';
 const ctx={atob,btoa,TextEncoder,TextDecoder,console,Uint8Array,Uint8ClampedArray,ArrayBuffer};
-for(const name of ['proj4','mgrs','jspdf'])vm.runInNewContext(readFileSync(new URL(`../vendor/${name}.js`,import.meta.url),'utf8'),ctx);
+for(const name of ['proj4','mgrs'])vm.runInNewContext(readFileSync(new URL(`../vendor/${name}.js`,import.meta.url),'utf8'),ctx);
+ctx.jspdf={jsPDF:PDFKitAdapter};
 Object.assign(globalThis,{proj4:ctx.proj4,mgrs:ctx.mgrs,jspdf:ctx.jspdf});
 const image=()=>({width:2,height:2,data:new Uint8ClampedArray(16).fill(255)});
 test('Every map type renders both exact 5 km squares centred on the fixed locations at 1:50k and 300 dpi',async()=>{
