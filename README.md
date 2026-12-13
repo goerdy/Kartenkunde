@@ -51,6 +51,7 @@ npm run test:simulator
 npm run test:coordinates
 npm run test:a0
 npm run test:export-layout
+npm run test:contour-tiles
 ```
 
 Die Karten-Browserprüfungen fragen echte externe Datendienste ab und benötigen Internet. `test:export-layout` prüft mit echten MapLibre-Druckbereichen den Exportknopf, A0-Abbruch und fertige A4-/A0-PDFs, ohne dass der sichtbare Seitenbereich zusammenbricht; externe Kartenstile werden dabei durch einen festen Hintergrund ersetzt. `test:a0` prüft die vollständige PDF-Erzeugung mit synthetischen Kartenrastern in A0 bei 300 dpi in beiden Ausrichtungen; die Ausgabe liegt unter `/tmp/kartenkunde-a0-300-*.pdf`. Screenshots und Testdownloads werden im temporären Verzeichnis abgelegt.
@@ -353,3 +354,18 @@ Die Weiterleitung ist vorübergehend, damit später wieder eine eigene Beta
 bereitgestellt werden kann. Vorhandene Beta-Dateien und gespeicherte
 Serverdaten bleiben auf dem Webspace erhalten. Für eine neue separate Beta
 müssen die entsprechend kommentierte RewriteRule in der zentralen `.htaccess` und die Weiterleitung in `beta/.htaccess` entfernt bzw. durch die neue Beta-Konfiguration ersetzt werden.
+
+### Fehlende Höhenlinien-Kacheln und WebGL-Meldungen
+
+Das separate BKG-Höhenlinienarchiv enthält nicht für jede Kachel Geometrie.
+Eine HTTP-404-Antwort ausschließlich aus `bm_web_hl_de_3857` wird beim Drucken
+als leere Höhenlinienkachel behandelt und für zehn Minuten begrenzt im
+Arbeitsspeicher gemerkt (höchstens 2048 Einträge). Der erste fehlgeschlagene
+Abruf bleibt in den Browser-Netzwerkwerkzeugen sichtbar. Grundkarten-404,
+Serverfehler und sonstige Quellenfehler werden weiterhin regulär behandelt.
+
+MapLibre gibt beim Entfernen eines Druckbereichs dessen WebGL-Kontext absichtlich
+frei. Das kann in den Entwicklerwerkzeugen als Kontextverlust erscheinen.
+Ein unerwarteter Kontextverlust während Laden oder Vorbereitung des Druckbildes
+bricht dagegen mit einer eindeutigen Fehlermeldung ab, statt eine unvollständige
+Karte als fertig zu melden.

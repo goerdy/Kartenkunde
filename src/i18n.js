@@ -501,3 +501,5 @@ const coordinateHomeMessages={
 for(const [lang,entries] of Object.entries(coordinateHomeMessages))Object.assign(messages[lang],entries);
 
 for(const [lang,entries] of Object.entries({de:{navPurpose_einsatz:'Einsatz',navPurpose_ausbildung:'Ausbildung'},en:{navPurpose_einsatz:'Operations',navPurpose_ausbildung:'Training'},fr:{navPurpose_einsatz:'Intervention',navPurpose_ausbildung:'Formation'}}))Object.assign(messages[lang],entries);
+
+for(const [lang,text] of Object.entries({de:'Der Grafikkontext ist beim Kartenrendern ausgefallen. Bitte erneut versuchen oder die Auflösung reduzieren (z. B. 150 dpi).',en:'The graphics context was lost while rendering the map. Please retry or reduce the resolution (for example to 150 dpi).',fr:'Le contexte graphique a été perdu pendant le rendu de la carte. Réessayez ou réduisez la résolution (par exemple à 150 dpi).'}))messages[lang].webglContextLost=text;

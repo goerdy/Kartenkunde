@@ -92,6 +92,8 @@ async function renderSingleMap(plan,sheet,width,height,signal){
  await waitForPrintableMap(map,()=>applyMapStyle(map,plan.style,plan.tkOptions,{crs:plan.crs,sheet}),signal);
  aborted(signal);
  // Copy pixels before freeing the WebGL context.
+ const gl=map.getCanvas().getContext('webgl2')||map.getCanvas().getContext('webgl');
+ if(gl?.isContextLost())throw Error(t('webglContextLost'));
  const src=captureMapPixels(map.getCanvas(),sw,sh,!!MAP_STYLES[plan.style]?.monochrome);
  const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;const ctx=canvas.getContext('2d');ctx.fillStyle=MAP_STYLES[plan.style]?.monochrome?'#f4f4f4':'#f5f4ed';ctx.fillRect(0,0,width,height);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
  const toSource=(x,y)=>{const ll=unproject(plan.crs,[sheet.x0+x/width*(sheet.x1-sheet.x0),sheet.y1-y/height*(sheet.y1-sheet.y0)]);const p=map.project(ll);return [p.x*sw/map.getContainer().clientWidth,p.y*sh/map.getContainer().clientHeight];};
