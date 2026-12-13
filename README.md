@@ -9,7 +9,7 @@ Kostenlose, werbefreie Werkzeuge für Kartenkunde in Einsatz und Ausbildung im B
 - Mehrseitige, maßstabsgetreue PDF-Karten mit UTMREF/MGRS-Gitter, optionalen UTM- und Gradangaben, Übersicht, Legende und Druckmaßstab.
 - Gebietsauswahl durch ein Rechteck oder Verwaltungsgrenzen; Deutschland bis zur Gemeinde.
 - Kartenstile auf Basis von OpenStreetMap/OpenFreeMap, basemap.de und LGLN DTK50 (nur Niedersachsen), mit zusätzlichen Kartenobjekten und Höhenlinien je nach Stil.
-- Maßstäbe 1:5.000 bis 1:200.000, Papierformate A4 bis A1, Hoch-/Querformat und bis zu 300 dpi.
+- Maßstäbe 1:5.000 bis 1:200.000, Papierformate A4 bis A0, Hoch-/Querformat und bis zu 300 dpi.
 - Übungsbögen mit bis zu 20 Aufgaben, Anleitung, Lösungen und Wiederlade-Link/QR-Code als ZIP. Übungen und Einstellungen stecken im Link, nicht in einer serverseitigen Übungsdatenbank.
 - Planzeiger-Simulator für Maus, Touch, Beamer und Smartboard, mit Vollbild und Maßstäben 1:25.000/1:50.000.
 - Responsive Koordinaten-Tools für PC und Smartphone: UTMREF/MGRS, UTM, Grad/Minuten/Sekunden und Dezimalgrad eingeben und anzeigen; UTM-Gitter, Fadenkreuz, Punktliste mit lokaler Speicherung, Google-Maps-Koordinaten einfügen und Standortabfrage auf Knopfdruck. Die Stellenzahl eingegebener UTMREF-Koordinaten bleibt erhalten.
@@ -49,9 +49,10 @@ Für die zusätzlichen Browserprüfungen werden Chromium und ein laufender lokal
 npm run test:exercise
 npm run test:simulator
 npm run test:coordinates
+npm run test:a0
 ```
 
-Die Browserprüfungen fragen echte externe Datendienste ab und benötigen Internet. Screenshots und Testdownloads werden im temporären Verzeichnis abgelegt.
+Die Karten-Browserprüfungen fragen echte externe Datendienste ab und benötigen Internet. `test:a0` prüft die vollständige PDF-Erzeugung mit synthetischen Kartenrastern in A0 bei 300 dpi in beiden Ausrichtungen; die Ausgabe liegt unter `/tmp/kartenkunde-a0-300-*.pdf`. Screenshots und Testdownloads werden im temporären Verzeichnis abgelegt.
 
 Bibliotheken aktualisieren bzw. ihre Integrität prüfen:
 
@@ -87,6 +88,8 @@ Unter `integration/legacy-redirect/` liegt eine separate Weiterleitung für den 
 ## Daten, Datenschutz und Druck
 
 Karten und Verwaltungsgrenzen werden von externen Diensten geladen. Dabei fallen Verbindungsdaten und angefragte Kartenausschnitte an. Die Anwendung erstellt PDFs und Übungen lokal, speichert Einstellungen und Entwürfe im Browser und verwendet einen serverseitigen POI-Cache mit Missbrauchsbegrenzung. Sie ist deshalb keine vollständig offline arbeitende Anwendung. Die Diensteliste und Datenschutzhinweise stehen auf der Website unter Technik bzw. Impressum/Datenschutz. Hosting-, Kontakt- und Rechtstexte müssen bei einer eigenen Veröffentlichung an den tatsächlichen Betreiber angepasst werden.
+
+A0 (841 × 1189 mm) ist in Hoch- und Querformat bis 300 dpi verfügbar, auch für Übungsbögen und deren Freigabelinks. Übersteigt das Kartenbild die bisherige Gesamtbildgrenze, werden kleine überlappende Ausschnitte nacheinander gerendert, zugeschnitten und maßhaltig direkt ins PDF eingebettet. Dadurch entfällt ein riesiger Gesamtcanvas; der fertige PDF-Inhalt benötigt weiterhin Arbeitsspeicher.
 
 Für maßhaltige Ausdrucke **100 % / tatsächliche Größe** einstellen und den Kontrollmaßstab prüfen. Die Karten basieren auf verfügbaren Geodaten und ersetzen keine Prüfung der örtlichen Lage. UTM wird von 80° Süd bis 84° Nord unterstützt; Kartenausschnitte über die Datumsgrenze werden nicht unterstützt.
 

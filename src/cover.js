@@ -3,7 +3,7 @@ import {drawExerciseOverviewPoints,exercisePrecision} from './exercise.js';
 import {drawNorthDiagram} from './north.js';
 import {t,getLanguage} from './i18n.js';
 import {tkLegendLayout,drawTKLegend} from './tk-legend.js';
-import {extent,sheetPlan,sheetPolygon,project,pdfPageNumber} from './geo.js';
+import {PAPER,extent,sheetPlan,sheetPolygon,project,pdfPageNumber} from './geo.js';
 import {styleName,isPQ5,isBasemap,isLGLN,styleCredit,aborted} from './render.js';
 export const ATLAS_URL='https://kartenkunde.app';
 const coverInk=[39,54,48],coverAccent=[154,103,48];
@@ -60,7 +60,7 @@ export async function drawAtlasCover(pdf,p,signal,render){
  if(title.length>1){titleSize=compact?11:17;pdf.setFontSize(titleSize);title=pdf.splitTextToSize((p.title||'KARTENKUNDE.app').trim(),l.inner);}if(title.length>2){title=title.slice(0,2);title[1]+=' …';}
  pdf.setTextColor(...coverInk);pdf.text(title,m,25);
  const settingY=39;pdf.setDrawColor(...coverAccent);pdf.setLineWidth(.5);pdf.line(m,settingY-3,w-m,settingY-3);
- coverText(pdf,`${styleName(p.style)} · 1:${p.scale.toLocaleString(getLanguage())} · ${p.paperName||Object.entries({A4:[210,297],A3:[297,420],A2:[420,594],A1:[594,841]}).find(([,v])=>v.includes(w)&&v.includes(h))?.[0]||`${w} × ${h} mm`} ${t(p.landscape?'landscape':'portrait')}`,m,settingY,compact?6:7,true);
+ coverText(pdf,`${styleName(p.style)} · 1:${p.scale.toLocaleString(getLanguage())} · ${p.paperName||Object.entries(PAPER).find(([,v])=>v.includes(w)&&v.includes(h))?.[0]||`${w} × ${h} mm`} ${t(p.landscape?'landscape':'portrait')}`,m,settingY,compact?6:7,true);
  coverText(pdf,`${p.dpi} dpi · ${p.sheets.length} ${t('mapPages')} · ${t('overlap')} ${p.overlap} mm · WGS84 / UTMREF · ${t('pdfGrid')} ${p.grid/1000} km`,m,settingY+4,fs);
  if(p.exercise)coverText(pdf,`${p.exercise.solution?t('exerciseSolutionTitle'):t('exerciseWorksheet')} · ${t('exerciseCoverInfo',{count:p.exercise.points.length,precision:exercisePrecision(p.scale)})}`,m,settingY+8,fs,true);
  const outlines=p.sheets.map(s=>sheetPolygon(sheetPlan(p,s),s).map(ll=>project('EPSG:3857',ll))),all=extent(outlines.flat());
@@ -78,7 +78,7 @@ export async function drawAtlasCover(pdf,p,signal,render){
  const step=Math.min(3.5,Math.max(2.5,(b.h-(y-b.y)-22)/rows.length));for(const row of rows){const rgb=row.color.match(/[a-f0-9]{2}/gi).map(x=>parseInt(x,16));pdf.setFillColor(...rgb);pdf.rect(b.x+3,y-2,5,2.5,'F');coverText(pdf,row.label,b.x+10,y,5.3);y+=step;}
  coverLines(pdf,t(c.kind==='rain'?'hazardRainNote':'hazardFloodNote'),b.x+3,y+2,b.w-6,5.1);coverLines(pdf,t('hazardLegendNote'),b.x+3,y+10,b.w-6,4.8);if(c.kind==='rain'){pdf.link(b.x+3,b.y,b.w-6,b.h,{url:'https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_hwk_srg.pdf'});}}
  drawNorthDiagram(pdf,p,l.north);
- coverBox(pdf,l.print,t('coverPrint'),compact);const paperName=Object.entries({A4:[210,297],A3:[297,420],A2:[420,594],A1:[594,841]}).find(([,v])=>v.includes(w)&&v.includes(h))?.[0]||'';const paperLabel=`${paperName} · ${w} × ${h} mm · ${t(p.landscape?'landscape':'portrait')}`;
+ coverBox(pdf,l.print,t('coverPrint'),compact);const paperName=Object.entries(PAPER).find(([,v])=>v.includes(w)&&v.includes(h))?.[0]||'';const paperLabel=`${paperName} · ${w} × ${h} mm · ${t(p.landscape?'landscape':'portrait')}`;
  coverLines(pdf,t('coverPrintLine',{format:paperLabel}),l.print.x+3,l.print.y+8,l.print.w-6,fs);
  const cy=l.print.y+l.print.h-6;pdf.setDrawColor(...coverInk);pdf.setLineWidth(.25);pdf.line(m+3,cy,m+103,cy);for(let i=0;i<=10;i++)pdf.line(m+3+i*10,cy,m+3+i*10,cy+(i%5?1:2));coverText(pdf,t('pdfCheck'),m+3,cy+4,4.8);
  coverBox(pdf,l.sources,t('coverSources'),compact);const qrSize=compact?22:27,qx=l.sources.x+l.sources.w-qrSize-2,qy=l.sources.y+3,tx=m+3,tw=l.sources.w-qrSize-10;drawCoverQR(pdf,qx,qy,qrSize);

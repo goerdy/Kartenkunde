@@ -4,7 +4,7 @@ import {PAPER,SCALES} from '../src/geo.js';
 import {coverLayout,coverScale,ATLAS_URL,drawCoverQR} from '../src/cover.js';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-test('Cover boxes fit A4 to A1 in both orientations and leave space between legend and sheet scale',()=>{
+test('Cover boxes fit A4 to A0 in both orientations and leave space between legend and sheet scale',()=>{
  for(const dim of Object.values(PAPER))for(const landscape of [true,false])for(const style of ['pq5tk','pq5gray','lgln50','liberty']){
  const paper=landscape?[...dim].reverse():dim,l=coverLayout({paper,style});
  for(const box of [l.map,l.legendBox,l.north,l.print,l.sources].filter(Boolean)){assert.ok(box.h>10);assert.ok(box.x>=7&&box.y>=7);assert.ok(box.x+box.w<=paper[0]-7);assert.ok(box.y+box.h<=paper[1]-7);}

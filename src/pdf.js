@@ -10,7 +10,7 @@ import {jsPDF} from './vendor.js';
 import {MARGIN,extent,sheetGeo,sampleBox,project,unproject,utm,zoneCells,clipLine,mgrsLabel,gridReference,gridEdgeLabel,sheetPlan,sheetPolygon,zoneBoundarySegments,pdfPageNumber} from './geo.js';
 import {buildSheetNavigation,navigationAnchors,drawNeighborArrows} from './navigation.js';
 import {areaPolygons,clipRingToBox,interiorPoint} from './area-geometry.js';
-import {renderMap,styleName,isPQ5,isBasemap,MAP_STYLES,isLGLN,styleCredit,reliefCredit,aborted,breathe} from './render.js';
+import {renderMap,rasterRegions,MAX_RASTER_PIXELS,styleName,isPQ5,isBasemap,MAP_STYLES,isLGLN,styleCredit,reliefCredit,aborted,breathe} from './render.js';
 const ink=[37,65,57],gridInk=[42,79,106];
 function text(pdf,t,x,y,size=8){pdf.setFontSize(size);pdf.setTextColor(...ink);pdf.text(String(t),x,y);}
 function wrap(pdf,t,x,y,w,size=8){pdf.setFontSize(size);const lines=pdf.splitTextToSize(t,w);pdf.text(lines,x,y);return y+lines.length*size*.42;}
@@ -29,8 +29,8 @@ export async function createPDF(plan,{signal,onProgress=()=>{},render=renderMap}
  aborted(signal);const s=plan.sheets[i];onProgress(i+1,plan.sheets.length+1,t('pageLoading',{page:s.id,count:plan.sheets.length}));
  const pxw=Math.round(plan.width*plan.dpi/25.4),pxh=Math.round(plan.height*plan.dpi/25.4);
  const local=sheetPlan(plan,s);
- const image=await render(local,s,pxw,pxh,signal);aborted(signal);
- pdf.addPage(plan.paper,plan.landscape?'landscape':'portrait');pdf.addImage(image,'PNG',MARGIN,MARGIN,plan.width,plan.height,undefined,'FAST',0);image.width=1;image.height=1;
+ pdf.addPage(plan.paper,plan.landscape?'landscape':'portrait');
+ await drawMapRaster(pdf,local,s,pxw,pxh,{signal,render});
  const references=drawGrid(pdf,local,s,navigation[s.id]);
  drawExerciseSheetPoints(pdf,plan,s,MARGIN);
  pdf.setDrawColor(...ink);pdf.setLineWidth(.2);pdf.rect(MARGIN,MARGIN,plan.width,plan.height);
@@ -46,6 +46,28 @@ export async function createPDF(plan,{signal,onProgress=()=>{},render=renderMap}
  await breathe();
  }
  onProgress(plan.sheets.length+1,plan.sheets.length+1,t('pdfReady'));pdf.exportWarnings=[...plan.warnings];return pdf;
+}
+// Preserve full print resolution without allocating a page-sized A0 canvas.
+export async function drawMapRaster(pdf,plan,sheet,width,height,{signal,render=renderMap}={}){
+ if(width*height<=MAX_RASTER_PIXELS){
+  const image=await render(plan,sheet,width,height,signal);
+  try{aborted(signal);pdf.addImage(image,'PNG',MARGIN,MARGIN,plan.width,plan.height,undefined,'FAST',0);}
+  finally{image.width=image.height=1;}
+  return;
+ }
+ for(const region of rasterRegions(sheet,width,height,2048,Math.ceil(64*(plan.dpi||150)/150))){
+  aborted(signal);const image=await render(plan,region.sheet,region.width,region.height,signal);let cropped;
+  try{
+   aborted(signal);cropped=document.createElement('canvas');cropped.width=region.drawWidth;cropped.height=region.drawHeight;
+   const context=cropped.getContext('2d');if(!context)throw Error(t('canvasMemory'));
+   context.drawImage(image,region.cropX,region.cropY,region.drawWidth,region.drawHeight,0,0,region.drawWidth,region.drawHeight);
+   // Derive both edges from their absolute pixel positions to avoid cumulative seams.
+   const x=MARGIN+region.x/width*plan.width,y=MARGIN+region.y/height*plan.height;
+   const right=MARGIN+(region.x+region.drawWidth)/width*plan.width,bottom=MARGIN+(region.y+region.drawHeight)/height*plan.height;
+   pdf.addImage(cropped,'PNG',x,y,right-x,bottom-y,undefined,'FAST',0);
+  }finally{image.width=image.height=1;if(cropped)cropped.width=cropped.height=1;}
+  await breathe();
+ }
 }
 export function drawSheetHeader(pdf,plan,sheet,references){
  const right=plan.paper[0]-MARGIN,rightWidth=Math.min(62,plan.width*.43),leftWidth=Math.min(plan.width-rightWidth-5,plan.width/2-10);

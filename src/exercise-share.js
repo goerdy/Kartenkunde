@@ -2,6 +2,7 @@ import {HAZARD_LAYERS,normalizeHazard} from './hazards.js';
 import {normalizeExercisePoints} from './exercise.js';
 import {administrativeReference} from './admin.js';
 import {t} from './i18n.js';
+import {PAPER} from './geo.js';
 export const EXERCISE_SHARE_BASE='https://kartenkunde.app/';
 const exerciseShareLimit=65536,exerciseEncodedLimit=16384;
 export function validateExerciseSnapshot(value){
@@ -10,7 +11,7 @@ export function validateExerciseSnapshot(value){
  // Reject pollution keys even in otherwise ignored properties; cap work before traversing.
  const queue=[value];let visited=0;while(queue.length){const item=queue.pop();if(++visited>1000)fail();if(item&&typeof item==='object'){for(const key of Object.keys(item)){if(['__proto__','constructor','prototype'].includes(key))fail();const child=item[key];if(child&&typeof child==='object')queue.push(child);}}}
  const s=value.settings,e=value.exercise,style=['fiord','dark'].includes(s.style)?'pq5basemap':s.style,styles=['pq5basemap','pq5tk','pq5gray','liberty','bright','positron','mono','lgln50','lgln50gray','plain'];
- if(![25000,50000].includes(s.scale)||!['A4','A3','A2','A1'].includes(s.paper)||!styles.includes(style)||![96,150,200,300].includes(s.dpi)||![0,5,10,15].includes(s.overlap))fail();
+ if(![25000,50000].includes(s.scale)||!Object.hasOwn(PAPER,s.paper)||!styles.includes(style)||![96,150,200,300].includes(s.dpi)||![0,5,10,15].includes(s.overlap))fail();
  if(typeof s.title!=='string'||s.title.length>80||typeof s.notes!=='string'||s.notes.length>600)fail();
  if(s.hazard!==undefined&&(!object(s.hazard)||!['none',...Object.keys(HAZARD_LAYERS)].includes(s.hazard.id)||!Number.isFinite(s.hazard.opacity)||s.hazard.opacity<.1||s.hazard.opacity>1))fail();
  const settings={...(s.hazard?{hazard:normalizeHazard(s.hazard)}:{}),scale:s.scale,paper:s.paper,dpi:s.dpi,overlap:s.overlap,style,title:s.title,notes:s.notes};

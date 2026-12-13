@@ -1,7 +1,7 @@
 import {t} from './i18n.js';
 import {areaPolygons,featureBounds,clipRingToBox,ringArea,polygonIntersectsBox,coordinatesBounds} from './area-geometry.js';
 import {proj4,mgrs} from './vendor.js';
-export const PAPER={A4:[210,297],A3:[297,420],A2:[420,594],A1:[594,841]};
+export const PAPER={A4:[210,297],A3:[297,420],A2:[420,594],A1:[594,841],A0:[841,1189]};
 export const MARGIN=16;
 export const MAX_PLAN_SHEETS=5000;
 export const SCALES=[5000,10000,25000,50000,100000,200000];
